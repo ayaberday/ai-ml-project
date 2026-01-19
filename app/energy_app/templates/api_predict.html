@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Predict - Classification Énergétique</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .api-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .api-header {
+            background: var(--primary-gradient);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .api-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .api-content {
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-xl);
+            margin-bottom: 30px;
+        }
+        
+        .result-display {
+            background: var(--success-gradient);
+            padding: 30px;
+            border-radius: 16px;
+            margin: 20px 0;
+            color: white;
+        }
+        
+        .result-display h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        
+        .result-value {
+            font-size: 3em;
+            font-weight: 900;
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .data-table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .data-table th {
+            background: rgba(255,255,255,0.1);
+            font-weight: 600;
+        }
+        
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 12px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            margin: 20px 0;
+        }
+        
+        .endpoint-info {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 30px;
+            background: var(--primary-gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl);
+        }
+    </style>
+</head>
+<body>
+    <div class="api-container">
+        <div class="api-header">
+            <h1>🔍 API Predict</h1>
+            <p>Endpoint de prédiction pour la classification énergétique</p>
+        </div>
+        
+        <div class="api-content">
+            {% if error_message %}
+            <div class="error-message">
+                <strong>Erreur :</strong> {{ error_message }}
+            </div>
+            {% endif %}
+            
+            {% if success %}
+            <div class="result-display">
+                <h3>✅ Prédiction réussie</h3>
+                <div class="result-value">Classe énergétique: {{ energy_class }}</div>
+                
+                <h4 style="margin-top: 30px; margin-bottom: 15px;">Données d'entrée :</h4>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Caractéristique</th>
+                            <th>Valeur</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Surface au sol (m²)</td>
+                            <td>{{ input_data.surface_area }}</td>
+                        </tr>
+                        <tr>
+                            <td>Surface des murs (m²)</td>
+                            <td>{{ input_data.wall_area }}</td>
+                        </tr>
+                        <tr>
+                            <td>Surface du toit (m²)</td>
+                            <td>{{ input_data.roof_area }}</td>
+                        </tr>
+                        <tr>
+                            <td>Surface vitrée (m²)</td>
+                            <td>{{ input_data.glazing_area }}</td>
+                        </tr>
+                        <tr>
+                            <td>Hauteur (m)</td>
+                            <td>{{ input_data.height }}</td>
+                        </tr>
+                        <tr>
+                            <td>Compacité</td>
+                            <td>{{ input_data.compactness }}</td>
+                        </tr>
+                        <tr>
+                            <td>Orientation (degrés)</td>
+                            <td>{{ input_data.orientation }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="endpoint-info">
+                <h2 style="color: #667eea; margin-bottom: 20px;">📋 Documentation de l'API</h2>
+                
+                <h3>Endpoint</h3>
+                <div class="code-block">POST /api/predict</div>
+                
+                <h3>Format de réponse</h3>
+                <p>Ajoutez <code>?format=json</code> à l'URL pour obtenir une réponse JSON.</p>
+                
+                <h3>Champs requis</h3>
+                <ul style="line-height: 2;">
+                    <li><strong>surface_area</strong> : Surface au sol (m²) - float</li>
+                    <li><strong>wall_area</strong> : Surface des murs (m²) - float</li>
+                    <li><strong>roof_area</strong> : Surface du toit (m²) - float</li>
+                    <li><strong>glazing_area</strong> : Surface vitrée (m²) - float</li>
+                    <li><strong>height</strong> : Hauteur (m) - float</li>
+                    <li><strong>compactness</strong> : Compacité - float</li>
+                    <li><strong>orientation</strong> : Orientation (degrés) - float (0-360)</li>
+                </ul>
+                
+                <h3>Exemple de requête JSON</h3>
+                <div class="code-block">{
+  "surface_area": 274.0,
+  "wall_area": 378.0,
+  "roof_area": 272.0,
+  "glazing_area": 19.0,
+  "height": 4.702750566093823,
+  "compactness": 0.5300067425697976,
+  "orientation": 4.0
+}</div>
+                
+                <h3>Exemple de réponse</h3>
+                <div class="code-block">{
+  "success": true,
+  "energy_class": 1,
+  "data": {
+    "surface_area": 274.0,
+    "wall_area": 378.0,
+    "roof_area": 272.0,
+    "glazing_area": 19.0,
+    "height": 4.702750566093823,
+    "compactness": 0.5300067425697976,
+    "orientation": 4.0
+  }
+}</div>
+            </div>
+            {% endif %}
+            
+            <a href="{{ url_for('index') }}" class="back-link">← Retour à l'application principale</a>
+        </div>
+    </div>
+</body>
+</html>
+

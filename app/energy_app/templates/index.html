@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classification Énergétique - Application IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Classification Énergétique des Bâtiments</h1>
+            <p class="description">
+                Cette application vous aide à estimer la classe énergétique de votre bâtiment 
+                en fonction de ses caractéristiques physiques.
+            </p>
+        </header>
+
+        <main>
+            {% if error_message %}
+            <div class="error-message">
+                <strong>Erreur :</strong> {{ error_message }}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="/" class="energy-form">
+                <h2>Caractéristiques du bâtiment</h2>
+                
+                <div class="form-group">
+                    <label for="surface_area">Surface au sol (m²)</label>
+                    <input type="number" id="surface_area" name="surface_area" 
+                           step="any" min="0" required
+                           value="{{ form_data.get('surface_area', '') }}">
+                    <small style="color: var(--text-secondary); font-size: 0.85em;">Vous pouvez entrer jusqu'à 15 décimales</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="wall_area">Surface des murs (m²)</label>
+                    <input type="number" id="wall_area" name="wall_area" 
+                           step="any" min="0" required
+                           value="{{ form_data.get('wall_area', '') }}">
+                    <small style="color: var(--text-secondary); font-size: 0.85em;">Vous pouvez entrer jusqu'à 15 décimales</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="roof_area">Surface du toit (m²)</label>
+                    <input type="number" id="roof_area" name="roof_area" 
+                           step="any" min="0" required
+                           value="{{ form_data.get('roof_area', '') }}">
+                    <small style="color: var(--text-secondary); font-size: 0.85em;">Vous pouvez entrer jusqu'à 15 décimales</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="glazing_area">Surface vitrée (m²)</label>
+                    <input type="number" id="glazing_area" name="glazing_area" 
+                           step="any" min="0" required
+                           value="{{ form_data.get('glazing_area', '') }}">
+                    <small style="color: var(--text-secondary); font-size: 0.85em;">Vous pouvez entrer jusqu'à 15 décimales</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Hauteur (m)</label>
+                    <input type="number" id="height" name="height" 
+                           step="any" min="0" required
+                           value="{{ form_data.get('height', '') }}">
+                    <small style="color: var(--text-secondary); font-size: 0.85em;">Vous pouvez entrer jusqu'à 15 décimales</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="compactness">Compacité</label>
+                    <input type="number" id="compactness" name="compactness" 
+                           step="any" min="0" required
+                           value="{{ form_data.get('compactness', '') }}">
+                    <small style="color: var(--text-secondary); font-size: 0.85em;">Vous pouvez entrer jusqu'à 15 décimales (ex: 0.8230391904862877)</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="orientation">Orientation (degrés)</label>
+                    <input type="number" id="orientation" name="orientation" 
+                           step="any" min="0" max="360" required
+                           value="{{ form_data.get('orientation', '') }}">
+                    <small style="color: var(--text-secondary); font-size: 0.85em;">Vous pouvez entrer jusqu'à 15 décimales</small>
+                </div>
+
+                <div class="consent-message">
+                    <p>
+                        En cliquant sur <strong>Prédire</strong>, vous acceptez l'utilisation 
+                        de vos données uniquement pour la classification énergétique.
+                    </p>
+                </div>
+
+                <button type="submit" class="submit-btn">Prédire</button>
+            </form>
+
+            {% if classe_energetique is not none %}
+            <div class="result-section">
+                <h2>Résultat</h2>
+                <div class="result-box">
+                    <p class="result-label">Classe énergétique :</p>
+                    <p class="result-value">{{ classe_energetique }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <section class="ethics-section">
+                <h2>Éthique et Transparence IA</h2>
+                <div class="ethics-content">
+                    <div class="ethics-item">
+                        <h3>🔒 Protection des données</h3>
+                        <p>Aucune donnée personnelle collectée. Les informations saisies sont traitées uniquement pour le calcul de la classification énergétique.</p>
+                    </div>
+                    <div class="ethics-item">
+                        <h3>💾 Aucun stockage</h3>
+                        <p>Les données ne sont pas stockées. Elles sont utilisées uniquement lors de la prédiction et ne sont pas conservées.</p>
+                    </div>
+                    <div class="ethics-item">
+                        <h3>🤝 Aide à la décision</h3>
+                        <p>Le modèle est une aide à la décision. Il ne remplace pas l'expertise d'un professionnel qualifié.</p>
+                    </div>
+                    <div class="ethics-item">
+                        <h3>👤 Décision humaine</h3>
+                        <p>Le résultat ne remplace pas un expert humain. La décision finale vous appartient et doit être validée par un professionnel.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Application développée dans le respect de l'éthique IA et du RGPD</p>
+        </footer>
+    </div>
+</body>
+</html>
+

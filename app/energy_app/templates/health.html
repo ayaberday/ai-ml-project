@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Check - Classification Énergétique</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .health-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+        
+        .health-header {
+            background: var(--success-gradient);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .health-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .status-card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+            margin-bottom: 20px;
+            border-left: 5px solid #10b981;
+        }
+        
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .status-item:last-child {
+            border-bottom: none;
+        }
+        
+        .status-label {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .status-value {
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        
+        .status-ok {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        
+        .status-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+        
+        .endpoints-list {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+        }
+        
+        .endpoints-list h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .endpoint-item {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .endpoint-item:last-child {
+            border-bottom: none;
+        }
+        
+        .endpoint-path {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 15px 30px;
+            background: var(--primary-gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .back-link:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl);
+        }
+    </style>
+</head>
+<body>
+    <div class="health-container">
+        <div class="health-header">
+            <h1>❤️ Health Check</h1>
+            <p>État du service de classification énergétique</p>
+        </div>
+        
+        <div class="status-card">
+            <h2 style="color: #667eea; margin-bottom: 25px;">État du Service</h2>
+            
+            <div class="status-item">
+                <span class="status-label">Statut</span>
+                <span class="status-value status-ok">{{ status|upper }}</span>
+            </div>
+            
+            <div class="status-item">
+                <span class="status-label">Service</span>
+                <span class="status-value status-ok">{{ service }}</span>
+            </div>
+            
+            <div class="status-item">
+                <span class="status-label">Version</span>
+                <span class="status-value status-ok">{{ version }}</span>
+            </div>
+            
+            <div class="status-item">
+                <span class="status-label">Modèle ML chargé</span>
+                {% if model_loaded %}
+                <span class="status-value status-ok">✅ OUI</span>
+                {% else %}
+                <span class="status-value status-error">❌ NON</span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="endpoints-list">
+            <h3>📍 Endpoints disponibles</h3>
+            {% for path, description in endpoints.items() %}
+            <div class="endpoint-item">
+                <div class="endpoint-path">{{ path }}</div>
+                <div style="color: var(--text-secondary); font-size: 0.9em; margin-top: 5px;">{{ description }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="margin-top: 30px; padding: 20px; background: #f0f9ff; border-radius: 12px; border-left: 4px solid #3b82f6;">
+            <h3 style="color: #1e40af; margin-bottom: 10px;">💡 Format JSON</h3>
+            <p style="color: #1e40af; margin: 0;">
+                Pour obtenir une réponse JSON, ajoutez <code style="background: white; padding: 2px 6px; border-radius: 4px;">?format=json</code> à l'URL.
+            </p>
+        </div>
+        
+        <a href="{{ url_for('index') }}" class="back-link">← Retour à l'application principale</a>
+    </div>
+</body>
+</html>
+

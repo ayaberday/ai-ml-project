@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Backend Information</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .admin-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px 20px;
+            background: var(--dark-bg);
+            min-height: 100vh;
+        }
+        
+        .admin-header {
+            background: var(--primary-gradient);
+            padding: 40px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            color: white;
+            text-align: center;
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .admin-header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            font-weight: 800;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .admin-header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .admin-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .admin-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: var(--shadow-xl);
+            border: 1px solid var(--border-color);
+        }
+        
+        .admin-card h2 {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 1.8em;
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .route-item {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .route-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+        }
+        
+        .route-path {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+        
+        .route-methods {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .method-badge {
+            padding: 4px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        
+        .method-get {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .method-post {
+            background: #dcfce7;
+            color: #166534;
+        }
+        
+        .file-item {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 4px solid #10b981;
+        }
+        
+        .file-name {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1em;
+        }
+        
+        .file-meta {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            text-align: right;
+        }
+        
+        .function-item {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #8b5cf6;
+        }
+        
+        .function-name {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.2em;
+            margin-bottom: 8px;
+        }
+        
+        .function-module {
+            font-family: 'Courier New', monospace;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .function-description {
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .method-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .method-tag {
+            background: #ede9fe;
+            color: #6d28d9;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 15px 30px;
+            background: var(--primary-gradient);
+            color: white;
+            text-decoration: none;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .back-link:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-xl);
+        }
+        
+        .info-badge {
+            display: inline-block;
+            background: var(--primary-gradient);
+            color: white;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <div class="admin-header">
+            <h1>🔧 Admin Panel</h1>
+            <p>Backend Information & System Overview</p>
+            <span class="info-badge">Version {{ app_version }}</span>
+        </div>
+        
+        <div class="admin-grid">
+            <!-- Routes Section -->
+            <div class="admin-card">
+                <h2>📍 API Routes</h2>
+                {% for route in routes %}
+                <div class="route-item">
+                    <div class="route-path">{{ route.path }}</div>
+                    <div style="color: var(--text-secondary); font-size: 0.9em; margin-bottom: 8px;">
+                        Endpoint: {{ route.endpoint }}
+                    </div>
+                    <div class="route-methods">
+                        {% for method in route.methods %}
+                        <span class="method-badge method-{{ method.lower() }}">{{ method }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Backend Files Section -->
+            <div class="admin-card">
+                <h2>📁 Backend Files</h2>
+                
+                {% if backend_files.root %}
+                <h3 style="color: var(--text-secondary); font-size: 1.1em; margin: 20px 0 15px 0; font-weight: 600;">Root Files</h3>
+                {% for file in backend_files.root %}
+                <div class="file-item">
+                    <div>
+                        <div class="file-name">{{ file.name }}</div>
+                    </div>
+                    <div class="file-meta">
+                        <div>{{ file.size }}</div>
+                        <div style="margin-top: 4px;">{{ file.modified }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+                
+                {% if backend_files.models %}
+                <h3 style="color: var(--text-secondary); font-size: 1.1em; margin: 20px 0 15px 0; font-weight: 600;">Models Directory</h3>
+                {% for file in backend_files.models %}
+                <div class="file-item">
+                    <div>
+                        <div class="file-name">models/{{ file.name }}</div>
+                    </div>
+                    <div class="file-meta">
+                        <div>{{ file.size }}</div>
+                        <div style="margin-top: 4px;">{{ file.modified }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+                
+                {% if backend_files.utils %}
+                <h3 style="color: var(--text-secondary); font-size: 1.1em; margin: 20px 0 15px 0; font-weight: 600;">Utils Directory</h3>
+                {% for file in backend_files.utils %}
+                <div class="file-item">
+                    <div>
+                        <div class="file-name">utils/{{ file.name }}</div>
+                    </div>
+                    <div class="file-meta">
+                        <div>{{ file.size }}</div>
+                        <div style="margin-top: 4px;">{{ file.modified }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- ML Model Section -->
+        <div class="admin-card">
+            <h2>🤖 Machine Learning Model</h2>
+            {% if model_info.exists %}
+            <div class="function-item" style="border-left-color: #10b981;">
+                <div class="function-name">✅ SVM Model Loaded</div>
+                <div class="function-module">Type: {{ model_info.type }}</div>
+                <div class="function-description">
+                    <strong>Model Path:</strong> {{ model_info.model_path }}<br>
+                    {% if model_info.size %}
+                    <strong>Size:</strong> {{ model_info.size }}<br>
+                    {% endif %}
+                    {% if model_info.modified %}
+                    <strong>Last Modified:</strong> {{ model_info.modified }}<br>
+                    {% endif %}
+                </div>
+                <div style="margin-top: 15px;">
+                    <strong style="color: var(--text-primary);">Features:</strong>
+                    <div class="method-list" style="margin-top: 8px;">
+                        {% for feature in model_info.features %}
+                        <span class="method-tag">{{ feature }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="function-item" style="border-left-color: #f59e0b;">
+                <div class="function-name">⚠️ Model Not Found</div>
+                <div class="function-description">
+                    The ML model has not been trained yet. Run <code>python train_model.py</code> to train and save the model.
+                    <br><br>
+                    Currently using heuristic prediction as fallback.
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Functions Section -->
+        <div class="admin-card">
+            <h2>⚙️ Backend Functions & Classes</h2>
+            {% for class_name, info in functions_info.items() %}
+            <div class="function-item">
+                <div class="function-name">{{ class_name }}</div>
+                <div class="function-module">Module: {{ info.module }}</div>
+                <div class="function-description">{{ info.description }}</div>
+                <div class="method-list">
+                    {% for method in info.methods %}
+                    <span class="method-tag">{{ method }}()</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <a href="{{ url_for('index') }}" class="back-link">← Back to Main Application</a>
+    </div>
+</body>
+</html>
+
